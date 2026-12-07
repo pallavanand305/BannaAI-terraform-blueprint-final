@@ -1,76 +1,47 @@
-# BannaAI-terraform-blueprint
+﻿# BannaAI Terraform Blueprint (Final)
 
-Minimal Terraform blueprint for multi-environment VPC deployment with automated testing and CI/CD.
+A Terraform blueprint repository for provisioning infrastructure components (modules, environment configuration, and policies).
 
-## Folder Structure
-```
-├── modules/vpc/          # Reusable VPC module
-│   ├── main.tf          # AWS VPC resources
-│   ├── variables.tf     # Input variables
-│   └── outputs.tf       # Output values
-├── envs/                # Environment configurations
-│   ├── prod/main.tf     # Production (10.0.0.0/16, 2 NATs)
-│   └── stage/main.tf    # Staging (10.1.0.0/16, 1 NAT)
-├── tests/               # Terratest automation
-│   ├── vpc_test.go      # Go test file
-│   └── go.mod           # Go dependencies
-└── .github/workflows/   # CI/CD pipeline
-    └── terraform.yml    # Validate→Test→Plan→Release
-```
+## What it does
 
-## Environment Setup
+- Defines Terraform configuration at the root (`main.tf`, `providers.tf`, `versions.tf`, `variables.tf`, `outputs.tf`).
+- Organizes reusable infrastructure code under `modules/` and environment-specific files under `environments/`.
+- Includes policy files under `policy/` and a helper `Makefile`.
 
-### Production
-- CIDR: `10.0.0.0/16`
-- NAT Gateways: 2
-- Backend: `s3://bannai-terraform-state/prod/`
+## Tech stack
 
-### Staging
-- CIDR: `10.1.0.0/16`
-- NAT Gateways: 1
-- Backend: `s3://bannai-terraform-state/stage/`
+- Terraform / HCL
+- Make (helper commands)
 
-## Provider Abstraction (Optional Bonus)
+## Project layout
 
-Set `cloud_provider` variable:
-- `aws` (default) - Creates VPC
-- `azure` - Creates VNet + Resource Group  
-- `gcp` - Creates VPC Network
+- `main.tf`, `providers.tf`, `versions.tf`, `variables.tf`, `outputs.tf` – root Terraform config
+- `modules/` – Terraform modules
+- `environments/` – environment-specific configuration
+- `policy/` – policy definitions
+- `Makefile` – convenience commands
 
-## Testing Instructions
+## Setup
+
+### Prerequisites
+
+- Terraform installed
+
+### Configure
+
+Review `variables.tf` and environment files under `environments/` and provide required variable values (via `terraform.tfvars` or CLI flags) for your target environment.
+
+## Run
 
 ```bash
-# Run Terratest
-cd tests
-go mod tidy
-go test -v
-
-# Manual validation
-cd envs/stage
-terraform init -backend=false
-terraform plan
-```
-
-## CI/CD Pipeline
-
-Triggered on pull requests:
-1. **Validate** - Format check and validation
-2. **Test** - Terratest execution
-3. **Plan** - Terraform plan on staging
-4. **Release** - Triggered on main branch merge
-
-## Quick Start
-
-```bash
-# Deploy staging
-cd envs/stage
 terraform init
 terraform plan
 terraform apply
+```
 
-# Deploy production
-cd ../prod
-terraform init
-terraform plan
-terraform apply
+## Usage example
+
+```bash
+terraform fmt -recursive
+terraform validate
 ```
